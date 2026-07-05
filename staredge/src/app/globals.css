@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* ----------------------------------------------------------------------------
+   Staredge design system (Tailwind v4 @theme tokens)
+---------------------------------------------------------------------------- */
+@theme {
+  --font-display: "Cabinet Grotesk", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Caveat", ui-serif, cursive;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #07101a;
+  --color-ink-2: #0a1623;
+  --color-paper: #fbfdff;
+  --color-muted: #4d6378;
+
+  --color-brand-blue: #1864c6;
+  --color-brand-cyan: #0fa6c0;
+  --color-brand-green: #22b85a;
+}
+
+:root {
+  --brand-gradient: linear-gradient(90deg, #1864c6 0%, #0fa6c0 52%, #22b85a 100%);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ----------------------------------------------------------------------------
+   Reusable helpers
+---------------------------------------------------------------------------- */
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .text-gradient {
+    background-image: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-brand-gradient {
+    background-image: var(--brand-gradient);
+  }
+
+  /* dotted hero / section backdrop */
+  .bg-dotted {
+    background-image: radial-gradient(circle, rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .bg-dotted-dark {
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* primary gradient pill button */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    background-image: var(--brand-gradient);
+    box-shadow: 0 12px 30px -10px rgba(24, 100, 198, 0.6);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 18px 36px -10px rgba(24, 100, 198, 0.7);
+  }
+
+  /* light outline button */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .btn-ghost:hover {
+    transform: translateY(-1px);
+    border-color: rgba(15, 23, 42, 0.25);
+  }
+
+  .section-shell {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+}
+
+/* subtle float for hero mock cards */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+.animate-floaty-slow {
+  animation: floaty 8s ease-in-out infinite;
+}

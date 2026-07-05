@@ -7,7 +7,10 @@ export type ProductKey =
   | "proposals"
   | "boq"
   | "finance"
-  | "project-management";
+  | "project-management"
+  | "projects"
+  | "tasks"
+  | "books";
 
 export type ProductMeta = {
   key: ProductKey;
@@ -22,10 +25,22 @@ export type ProductMeta = {
     | "Sparkles"
     | "FileText"
     | "Bolt"
-    | "GitBranch";
+    | "GitBranch"
+    | "Layers"
+    | "Users"
+    | "Check"
+    | "Briefcase"
+    | "Book";
 };
 
 export const PRODUCTS: ProductMeta[] = [
+  {
+    key: "projects",
+    href: "/projects",
+    name: "Projects",
+    tagline: "Organize and manage your business",
+    icon: "Briefcase",
+  },
   {
     key: "design",
     href: "/design",
@@ -60,6 +75,20 @@ export const PRODUCTS: ProductMeta[] = [
     name: "Project Management",
     tagline: "Signature to commissioning, connected",
     icon: "GitBranch",
+  },
+  {
+    key: "tasks",
+    href: "/tasks",
+    name: "Tasks",
+    tagline: "Stay on top of your tasks",
+    icon: "Check",
+  },
+  {
+    key: "books",
+    href: "/books",
+    name: "Books",
+    tagline: "Eliminate hidden project costs",
+    icon: "Book",
   },
 ];
 

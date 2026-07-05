@@ -3,10 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
-import { ArrowRight, ChevronDown, ICONS } from "./icons";
-import { PRODUCTS } from "@/lib/products";
+import { ArrowRight, ChevronDown, Briefcase, FileText, Compass, Check, GitBranch, Book } from "./icons";
+import { openCalendly } from "@/lib/calendly";
+
+// Software mega-menu — single-column list mirroring the reference layout.
+const SOFTWARE_MENU = [
+  { label: "Projects", desc: "Organize and manage your business.", href: "/projects", Icon: Briefcase },
+  { label: "Proposals", desc: "Create stunning proposals in a flash.", href: "/proposals", Icon: FileText },
+  { label: "Design", desc: "The easiest and fastest solar design.", href: "/design", Icon: Compass },
+  { label: "Tasks", desc: "Stay on top of your tasks.", href: "/tasks", Icon: Check },
+  { label: "Project Management", desc: "The complete solar project workspace.", href: "/project-management", Icon: GitBranch },
+  { label: "Books", desc: "Eliminate hidden project costs.", href: "/books", Icon: Book },
+];
 
 const SIMPLE_LINKS = [
+  { label: "Procurement", href: "/#features" },
   { label: "Pricing", href: "/#pricing" },
   { label: "Customers", href: "/#testimonials" },
   { label: "Blogs", href: "/#testimonials" },
@@ -45,22 +56,22 @@ export default function Navbar() {
             </button>
 
             {softwareOpen && (
-              <div className="absolute left-1/2 top-full w-[34rem] -translate-x-1/2 pt-3">
-                <div className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200/70 bg-white p-3 shadow-xl">
-                  {PRODUCTS.map((p) => {
-                    const Icon = ICONS[p.icon];
+              <div className="absolute left-1/2 top-full w-[22rem] -translate-x-1/2 pt-3">
+                <div className="flex flex-col gap-1 rounded-2xl border border-slate-200/70 bg-white p-3 shadow-xl">
+                  {SOFTWARE_MENU.map((item) => {
+                    const Icon = item.Icon;
                     return (
                       <Link
-                        key={p.key}
-                        href={p.href}
-                        className="flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-slate-50"
+                        key={item.label}
+                        href={item.href}
+                        className="group flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-blue-50"
                       >
-                        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-gradient text-white">
+                        <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-ink transition-colors group-hover:bg-blue-100 group-hover:text-brand-blue">
                           <Icon width={18} height={18} />
                         </span>
                         <span>
-                          <span className="block font-semibold text-ink">{p.name}</span>
-                          <span className="block text-sm leading-snug text-muted">{p.tagline}</span>
+                          <span className="block font-semibold text-ink">{item.label}</span>
+                          <span className="block text-sm leading-snug text-muted">{item.desc}</span>
                         </span>
                       </Link>
                     );
@@ -87,9 +98,9 @@ export default function Navbar() {
           <Link href="/login" className="text-[0.95rem] font-medium text-ink/80 hover:text-ink">
             Customer Login
           </Link>
-          <Link href="/login" className="btn-primary text-sm">
-            Get Started <ArrowRight />
-          </Link>
+          <button type="button" onClick={() => openCalendly()} className="btn-primary text-sm">
+            Schedule Demo <ArrowRight />
+          </button>
         </div>
 
         {/* mobile toggle */}
@@ -112,19 +123,19 @@ export default function Navbar() {
         <div className="border-t border-slate-200/60 bg-paper lg:hidden">
           <div className="section-shell flex flex-col gap-1 py-4">
             <p className="px-2 pt-2 font-mono text-xs uppercase tracking-wider text-muted">Software</p>
-            {PRODUCTS.map((p) => {
-              const Icon = ICONS[p.icon];
+            {SOFTWARE_MENU.map((item) => {
+              const Icon = item.Icon;
               return (
                 <Link
-                  key={p.key}
-                  href={p.href}
+                  key={item.label}
+                  href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-slate-100"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-gradient text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-ink">
                     <Icon width={16} height={16} />
                   </span>
-                  <span className="font-medium text-ink">{p.name}</span>
+                  <span className="font-medium text-ink">{item.label}</span>
                 </Link>
               );
             })}
@@ -146,13 +157,16 @@ export default function Navbar() {
               >
                 Customer Login
               </Link>
-              <Link
-                href="/login"
-                onClick={() => setMobileOpen(false)}
-                className="btn-primary mt-2 justify-center"
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openCalendly();
+                }}
+                className="btn-primary mt-2 w-full justify-center"
               >
-                Get Started <ArrowRight />
-              </Link>
+                Schedule Demo <ArrowRight />
+              </button>
             </div>
           </div>
         </div>

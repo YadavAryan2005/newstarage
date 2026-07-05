@@ -196,10 +196,10 @@ export default function BookDemo() {
           {error && <p className="mt-4 text-sm font-medium text-red-500">{error}</p>}
 
           <button type="submit" className="btn-primary mt-5 w-full justify-center py-3.5 text-base">
-            Pick a time <ArrowRight />
+            Book my walkthrough <ArrowRight />
           </button>
           <p className="mt-3 text-center text-sm text-muted">
-            Opens our live calendar — choose a slot that works for you.
+            We respect your inbox. No spam, ever.
           </p>
         </form>
       </div>

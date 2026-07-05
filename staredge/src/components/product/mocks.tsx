@@ -295,6 +295,147 @@ export function ProjectHeroMock() {
   );
 }
 
+/* ---------------------------------------------------------------- PROJECTS */
+export function ProjectsHeroMock() {
+  const rows: [string, string, string, string, string][] = [
+    ["Mehta Residence", "7.2 kWp", "Design", "₹4.6L", "bg-cyan-50 text-cyan-700"],
+    ["GreenVolt C&I", "48 kWp", "Survey", "₹31L", "bg-blue-50 text-blue-700"],
+    ["Sharma Villa", "5.0 kWp", "Install", "₹3.2L", "bg-emerald-50 text-emerald-700"],
+    ["Iyer Rooftop", "8.4 kWp", "Won", "₹5.5L", "bg-green-50 text-green-700"],
+    ["Desai Terrace", "12 kWp", "Proposal", "₹7.8L", "bg-amber-50 text-amber-700"],
+  ];
+  return (
+    <DeviceFrame url="app.staredge.one/projects">
+      <div className="p-5 text-ink">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-bold" style={{ fontFamily: "var(--font-display)" }}>
+            All Projects
+          </span>
+          <span className="rounded-full bg-brand-green/10 px-2 py-0.5 text-[0.6rem] font-semibold text-brand-green">
+            128 active
+          </span>
+        </div>
+        <table className="mt-4 w-full text-left text-xs">
+          <thead>
+            <tr className="border-b border-slate-100 font-mono text-[0.55rem] uppercase text-muted">
+              <th className="pb-2">Client</th>
+              <th className="pb-2">Size</th>
+              <th className="pb-2">Stage</th>
+              <th className="pb-2 text-right">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r[0]} className="border-b border-slate-50">
+                <td className="py-2 font-medium">{r[0]}</td>
+                <td className="py-2 text-muted">{r[1]}</td>
+                <td className="py-2">
+                  <span className={`rounded-full px-2 py-0.5 text-[0.6rem] font-semibold ${r[4]}`}>{r[2]}</span>
+                </td>
+                <td className="py-2 text-right font-semibold">{r[3]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-4 flex items-center justify-between rounded-lg bg-ink px-4 py-3 text-white">
+          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-white/60">Pipeline value</span>
+          <span className="text-lg font-extrabold">₹ 52.7L</span>
+        </div>
+      </div>
+    </DeviceFrame>
+  );
+}
+
+/* ------------------------------------------------------------------- TASKS */
+export function TasksHeroMock() {
+  const tasks: [string, string, boolean][] = [
+    ["Site survey — Mehta Residence", "Today", true],
+    ["Upload roof photos — GreenVolt", "Today", true],
+    ["Send revised proposal — Sharma", "Tomorrow", false],
+    ["Order mounting structure — Iyer", "Wed", false],
+    ["Net-metering paperwork — Desai", "Fri", false],
+  ];
+  return (
+    <DeviceFrame url="app.staredge.one/tasks">
+      <div className="p-5 text-ink">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-bold" style={{ fontFamily: "var(--font-display)" }}>
+            My Tasks
+          </span>
+          <span className="font-mono text-[0.6rem] text-muted">2 of 5 done</span>
+        </div>
+        <div className="mt-3 h-1.5 rounded-full bg-slate-100">
+          <div className="h-1.5 w-2/5 rounded-full bg-brand-gradient" />
+        </div>
+        <ul className="mt-4 space-y-2">
+          {tasks.map(([title, due, done]) => (
+            <li key={title} className="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5 text-xs">
+              <span
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.6rem] font-bold text-white ${done ? "bg-brand-green" : "bg-slate-300"}`}
+              >
+                ✓
+              </span>
+              <span className={`flex-1 font-medium ${done ? "text-muted line-through" : ""}`}>{title}</span>
+              <span className="font-mono text-[0.6rem] text-muted">{due}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </DeviceFrame>
+  );
+}
+
+/* ------------------------------------------------------------------- BOOKS */
+export function BooksHeroMock() {
+  const ledger: [string, string, string][] = [
+    ["Modules & inverters", "Cost", "₹3,78,800"],
+    ["Mounting & BOS", "Cost", "₹87,600"],
+    ["Labour & install", "Cost", "₹64,000"],
+    ["Customer payment", "Income", "₹6,20,000"],
+    ["Subsidy received", "Income", "₹78,000"],
+  ];
+  return (
+    <DeviceFrame url="app.staredge.one/books">
+      <div className="p-5 text-ink">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-bold" style={{ fontFamily: "var(--font-display)" }}>
+            Project Books · Mehta 7.2 kWp
+          </span>
+          <span className="rounded-full bg-brand-green/10 px-2 py-0.5 text-[0.6rem] font-semibold text-brand-green">
+            18% margin
+          </span>
+        </div>
+        <table className="mt-4 w-full text-left text-xs">
+          <tbody>
+            {ledger.map(([item, type, amt]) => (
+              <tr key={item} className="border-b border-slate-50">
+                <td className="py-2 font-medium">{item}</td>
+                <td className="py-2">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[0.6rem] font-semibold ${
+                      type === "Income" ? "bg-green-50 text-green-700" : "bg-rose-50 text-rose-600"
+                    }`}
+                  >
+                    {type}
+                  </span>
+                </td>
+                <td className={`py-2 text-right font-semibold ${type === "Income" ? "text-brand-green" : ""}`}>
+                  {type === "Income" ? "+" : "−"}
+                  {amt}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mt-4 flex items-center justify-between rounded-lg bg-ink px-4 py-3 text-white">
+          <span className="font-mono text-[0.6rem] uppercase tracking-wider text-white/60">Net profit</span>
+          <span className="text-lg font-extrabold">₹ 1,25,600</span>
+        </div>
+      </div>
+    </DeviceFrame>
+  );
+}
+
 /* ---- compact row mocks (reused inside feature rows) ---- */
 export function StatStrip({ items }: { items: [string, string][] }) {
   return (

@@ -110,7 +110,7 @@ export default function Proposals() {
             ))}
           </ul>
 
-          <a href="/#book-demo" className="mt-8 inline-flex items-center gap-2 font-semibold text-brand-blue hover:gap-3">
+          <a href="/#book-demo" className="btn-primary mt-8 text-sm">
             See a sample proposal <ArrowRight />
           </a>
         </div>

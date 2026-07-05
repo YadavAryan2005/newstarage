@@ -110,6 +110,24 @@ export function Layers(props: IconProps) {
   );
 }
 
+export function Briefcase(props: IconProps) {
+  return (
+    <svg {...base} width="20" height="20" {...props}>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M8 7V5.5A1.5 1.5 0 019.5 4h5A1.5 1.5 0 0116 5.5V7M3 12h18" />
+    </svg>
+  );
+}
+
+export function Book(props: IconProps) {
+  return (
+    <svg {...base} width="20" height="20" {...props}>
+      <path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2V4z" />
+      <path d="M5 18a2 2 0 00-2 2M9 8h6M9 12h6" />
+    </svg>
+  );
+}
+
 /** name -> icon component, used by the products registry */
 export const ICONS = {
   Compass,
@@ -119,6 +137,9 @@ export const ICONS = {
   GitBranch,
   Users,
   Layers,
+  Check,
+  Briefcase,
+  Book,
 } as const;
 
 export function Quote(props: IconProps) {

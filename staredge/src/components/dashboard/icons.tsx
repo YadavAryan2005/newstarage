@@ -38,6 +38,7 @@ export const SearchIcon = (p: IconProps) => (
   </Icon>
 );
 export const ChevronRightIcon = (p: IconProps) => <Icon {...p} d="m9 6 6 6-6 6" />;
+export const ChevronDownIcon = (p: IconProps) => <Icon {...p} d="m6 9 6 6 6-6" />;
 export const ArrowLeftIcon = (p: IconProps) => <Icon {...p} d="M19 12H5M11 6l-6 6 6 6" />;
 export const ArrowRightIcon = (p: IconProps) => <Icon {...p} d="M5 12h14M13 6l6 6-6 6" />;
 export const CheckIcon = (p: IconProps) => <Icon {...p} d="M20 6 9 17l-5-5" />;
@@ -202,3 +203,60 @@ export const MoreVerticalIcon = (p: IconProps) => (
 );
 export const ZapIcon = (p: IconProps) => <Icon {...p} d="M13 2 3 14h8l-1 8 10-12h-8l1-8z" />;
 export const MapPinToggleIcon = MapPinIcon;
+export const CalendarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="4" width="18" height="18" rx="2" />
+    <path d="M16 2v4M8 2v4M3 10h18" />
+  </Icon>
+);
+export const ClockIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </Icon>
+);
+export const XIcon = (p: IconProps) => <Icon {...p} d="M18 6 6 18M6 6l12 12" />;
+export const AlertTriangleIcon = (p: IconProps) => (
+  <Icon {...p} d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" />
+);
+export const WalletIcon = (p: IconProps) => (
+  <Icon {...p} d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2m0 0h-3a2 2 0 0 0 0 4h3m0-4v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7" />
+);
+export const ReceiptIcon = (p: IconProps) => (
+  <Icon {...p} d="M5 3v18l2-1 2 1 2-1 2 1 2-1 2 1V3l-2 1-2-1-2 1-2-1-2 1-2-1zM9 8h6M9 12h6M9 16h4" />
+);
+export const TruckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M1 5h13v11H1zM14 8h4l3 3v5h-7" />
+    <circle cx="6" cy="18" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </Icon>
+);
+export const UsersIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="9" cy="8" r="4" />
+    <path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7" />
+  </Icon>
+);
+export const PrinterIcon = (p: IconProps) => (
+  <Icon {...p} d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M6 14h12v7H6z" />
+);
+export const ShareIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="m8.6 13.5 6.8 4M15.4 6.5 8.6 10.5" />
+  </Icon>
+);
+export const ArrowUpIcon = (p: IconProps) => <Icon {...p} d="M12 19V5M5 12l7-7 7 7" />;
+export const ArrowDownIcon = (p: IconProps) => <Icon {...p} d="M12 5v14M5 12l7 7 7-7" />;
+export const FilterIcon = (p: IconProps) => <Icon {...p} d="M3 4h18l-7 8v6l-4 2v-8L3 4z" />;
+export const QrCodeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+    <path d="M14 14h3v3M20 14v.01M14 20v.01M20 20v.01M17 17h.01M20 17h.01M17 20h.01" />
+  </Icon>
+);

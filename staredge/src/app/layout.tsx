@@ -17,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <head>
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head suppressHydrationWarning>
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -31,7 +31,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full bg-paper text-ink">
+      <body className="min-h-full bg-paper text-ink" suppressHydrationWarning>
         <AuthProvider>
           <ConditionalNavbar />
           {children}

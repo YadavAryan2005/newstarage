@@ -4,18 +4,20 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
+import NavProgress from "@/components/dashboard/NavProgress";
 import { useAuth } from "@/context/AuthContext";
 import {
   FolderIcon,
   ClipboardIcon,
-  MonitorIcon,
-  UserPlusIcon,
   DropletIcon,
   DollarIcon,
   BookIcon,
   PieIcon,
   SettingsIcon,
   ThumbsUpIcon,
+  FileTextIcon,
+  UsersIcon,
+  ShareIcon,
   SearchIcon,
   BellIcon,
   CommandIcon,
@@ -30,13 +32,14 @@ type NavItem = { label: string; icon: typeof FolderIcon; href?: string };
 
 const NAV: NavItem[] = [
   { label: "Projects", icon: FolderIcon, href: "/dashboard" },
-  { label: "Tasks", icon: ClipboardIcon },
-  { label: "PM Dashboard", icon: MonitorIcon },
-  { label: "Leads", icon: UserPlusIcon },
+  { label: "Leads", icon: UsersIcon, href: "/dashboard/leads" },
+  { label: "Tasks", icon: ClipboardIcon, href: "/dashboard/tasks" },
+  { label: "Proposals", icon: FileTextIcon, href: "/dashboard/proposals" },
   { label: "Loans", icon: DropletIcon },
-  { label: "Payments", icon: DollarIcon },
-  { label: "Books", icon: BookIcon },
+  { label: "Finance", icon: DollarIcon, href: "/dashboard/finance" },
+  { label: "Books", icon: BookIcon, href: "/dashboard/finance" },
   { label: "Analytics", icon: PieIcon, href: "/dashboard/analytics" },
+  { label: "Integrations", icon: ShareIcon, href: "/dashboard/integrations" },
   { label: "Settings", icon: SettingsIcon, href: "/dashboard/profile" },
   { label: "O&M", icon: ThumbsUpIcon },
 ];
@@ -128,6 +131,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   className={`${base} bg-brand-gradient text-white shadow-[0_10px_24px_-12px_rgba(24,100,198,0.7)]`}
                 >
                   <Icon className="h-4 w-4" /> {label}
+                  <NavProgress />
                 </Link>
               );
             }
@@ -135,6 +139,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               return (
                 <Link key={label} href={href} className={`${base} text-muted hover:bg-slate-50 hover:text-ink`}>
                   <Icon className="h-4 w-4" /> {label}
+                  <NavProgress />
                 </Link>
               );
             }

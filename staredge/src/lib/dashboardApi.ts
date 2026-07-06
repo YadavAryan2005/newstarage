@@ -23,6 +23,8 @@ export interface WorkspaceSummary {
 
 export interface Project {
   _id: string;
+  code?: string;
+  convertedFromLeadId?: string | null;
   projectName: string;
   contactName: string;
   contactPhone: string;

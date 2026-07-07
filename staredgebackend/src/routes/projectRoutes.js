@@ -8,6 +8,7 @@ const router = express.Router();
 router.use(authenticate);
 
 router.get("/", ctrl.listProjects);
+router.get("/stats", ctrl.projectStats);
 router.post("/", ctrl.createProject);
 router.get("/:id", ctrl.getProject);
 router.put("/:id", ctrl.updateProject);

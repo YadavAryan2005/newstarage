@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { updateProject, type CreateProjectPayload, type Project } from "@/lib/dashboardApi";
+import { PROJECT_STAGES } from "@/lib/pipeline";
 import { LoaderIcon } from "./icons";
+
+// dueDate arrives as ISO; the <input type="date"> needs a yyyy-MM-dd value.
+function toDateInput(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+}
 
 const FIELD =
   "w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none transition focus:border-brand-green focus:ring-2 focus:ring-brand-green/15";
@@ -29,11 +37,18 @@ export default function EditProjectModal({
         contactName: project.contactName,
         contactPhone: project.contactPhone,
         contactEmail: project.contactEmail,
+        companyName: project.companyName,
         city: project.city,
         state: project.state,
         propertyType: project.propertyType,
         capacityKw: project.capacityKw,
         monthlyBill: project.monthlyBill,
+        priority: project.priority,
+        stage: project.stage,
+        quotedAmount: project.quotedAmount ?? null,
+        projectManager: project.projectManager,
+        salesExecutive: project.salesExecutive,
+        dueDate: toDateInput(project.dueDate),
       });
       setError(null);
     })();
@@ -41,7 +56,7 @@ export default function EditProjectModal({
 
   if (!project) return null;
 
-  const set = (k: keyof CreateProjectPayload, v: string | number) =>
+  const set = (k: keyof CreateProjectPayload, v: string | number | null) =>
     setForm((f) => ({ ...f, [k]: v }));
 
   const submit = async (e: React.FormEvent) => {
@@ -100,11 +115,16 @@ export default function EditProjectModal({
             <input className={FIELD} value={form.contactEmail ?? ""} onChange={(e) => set("contactEmail", e.target.value)} />
           </div>
           <div>
+            <label className={LABEL}>Company Name</label>
+            <input className={FIELD} value={form.companyName ?? ""} onChange={(e) => set("companyName", e.target.value)} />
+          </div>
+          <div>
             <label className={LABEL}>Property Type</label>
             <select className={FIELD} value={form.propertyType} onChange={(e) => set("propertyType", e.target.value)}>
               <option>Residential</option>
               <option>Commercial</option>
               <option>Industrial</option>
+              <option>Ground Mounted</option>
             </select>
           </div>
           <div>
@@ -128,6 +148,44 @@ export default function EditProjectModal({
           <div>
             <label className={LABEL}>Monthly Bill (₹)</label>
             <input className={FIELD} value={form.monthlyBill ?? ""} onChange={(e) => set("monthlyBill", e.target.value)} />
+          </div>
+          <div>
+            <label className={LABEL}>Stage</label>
+            <select className={FIELD} value={form.stage} onChange={(e) => set("stage", e.target.value)}>
+              {PROJECT_STAGES.map((s) => (
+                <option key={s.stage}>{s.stage}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={LABEL}>Priority</label>
+            <select className={FIELD} value={form.priority} onChange={(e) => set("priority", e.target.value)}>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label className={LABEL}>Project Value (₹)</label>
+            <input
+              type="number"
+              className={FIELD}
+              value={form.quotedAmount ?? ""}
+              onChange={(e) => set("quotedAmount", e.target.value ? parseFloat(e.target.value) : null)}
+            />
+          </div>
+          <div>
+            <label className={LABEL}>Target / Due Date</label>
+            <input type="date" className={FIELD} value={form.dueDate || ""} onChange={(e) => set("dueDate", e.target.value || null)} />
+          </div>
+          <div>
+            <label className={LABEL}>Project Manager</label>
+            <input className={FIELD} value={form.projectManager ?? ""} onChange={(e) => set("projectManager", e.target.value)} />
+          </div>
+          <div>
+            <label className={LABEL}>Sales Executive</label>
+            <input className={FIELD} value={form.salesExecutive ?? ""} onChange={(e) => set("salesExecutive", e.target.value)} />
           </div>
 
           <div className="mt-2 flex justify-end gap-3 md:col-span-2">

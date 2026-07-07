@@ -14,6 +14,35 @@ export type ExecutionStatus =
   | "Testing & Commissioning"
   | "Completed & Handover";
 
+// The Solar EPC execution pipeline used by the Project Kanban board. Keep this
+// in sync with PROJECT_STAGES in staredgebackend/src/models/Project.js.
+export type ProjectStage =
+  | "New Project"
+  | "Site Survey"
+  | "Design in Progress"
+  | "Proposal Sent"
+  | "Customer Approval"
+  | "BOQ Preparation"
+  | "Material Procurement"
+  | "Installation"
+  | "Testing & Commissioning"
+  | "Net Metering"
+  | "Project Completed";
+
+export type ProjectPriority = "Low" | "Medium" | "High" | "Urgent";
+export type ProjectType = "Residential" | "Commercial" | "Industrial" | "Ground Mounted";
+
+export interface ProjectStats {
+  total: number;
+  inProgress: number;
+  completed: number;
+  totalValue: number;
+  installing: number;
+  netMeteringPending: number;
+  dueThisWeek: number;
+  byStage: { stage: ProjectStage; count: number }[];
+}
+
 export interface WorkspaceSummary {
   boq: { complete: boolean; totalAmount?: number; updatedAt?: string };
   finance: { complete: boolean; paybackYears?: number; updatedAt?: string };
@@ -29,18 +58,29 @@ export interface Project {
   contactName: string;
   contactPhone: string;
   contactEmail?: string;
+  companyName?: string;
   city: string;
   state: string;
   pincode?: string;
-  propertyType: "Residential" | "Commercial" | "Industrial";
+  address?: string;
+  propertyType: ProjectType;
   capacityKw: number;
   monthlyBill?: string;
   budget?: string;
   message?: string;
   interactionStatus: InteractionStatus;
   projectStatus: ExecutionStatus;
+  stage: ProjectStage;
+  priority: ProjectPriority;
+  progress?: number | null;
+  progressPct?: number;
+  pendingTasks?: number;
+  dueDate?: string | null;
   proposalStatus: string;
   quotedAmount?: number | null;
+  projectManager?: string;
+  salesExecutive?: string;
+  assignedTo?: string;
   createdAt: string;
   updatedAt: string;
   workspaceSummary?: WorkspaceSummary;
@@ -51,13 +91,21 @@ export interface CreateProjectPayload {
   contactName: string;
   contactPhone?: string;
   contactEmail?: string;
+  companyName?: string;
   city?: string;
   state?: string;
-  propertyType?: string;
+  address?: string;
+  propertyType?: ProjectType;
   capacityKw?: number;
   monthlyBill?: string;
   budget?: string;
   message?: string;
+  priority?: ProjectPriority;
+  stage?: ProjectStage;
+  dueDate?: string | null;
+  quotedAmount?: number | null;
+  projectManager?: string;
+  salesExecutive?: string;
 }
 
 export interface QuotationLineItem {
@@ -145,12 +193,27 @@ export function updateProject(id: string, payload: Partial<CreateProjectPayload>
 
 export function updateProjectStatus(
   id: string,
-  patch: { interactionStatus?: InteractionStatus; projectStatus?: ExecutionStatus }
+  patch: {
+    interactionStatus?: InteractionStatus;
+    projectStatus?: ExecutionStatus;
+    stage?: ProjectStage;
+    priority?: ProjectPriority;
+    progress?: number | null;
+  }
 ) {
   return request<{ success: boolean; data: Project }>(`/projects/${id}/status`, {
     method: "PUT",
     body: JSON.stringify(patch),
   }).then((r) => r.data);
+}
+
+// Convenience wrapper for the Kanban board drag/drop and stage dropdowns.
+export function updateProjectStage(id: string, stage: ProjectStage) {
+  return updateProjectStatus(id, { stage });
+}
+
+export function getProjectStats() {
+  return request<{ success: boolean; data: ProjectStats }>("/projects/stats").then((r) => r.data);
 }
 
 export function deleteProject(id: string) {

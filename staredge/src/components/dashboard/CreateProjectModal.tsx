@@ -24,16 +24,22 @@ export default function CreateProjectModal({
     contactName: "",
     contactPhone: "",
     contactEmail: "",
+    companyName: "",
     city: "",
     state: "",
     propertyType: "Residential",
     capacityKw: 5,
     monthlyBill: "",
+    priority: "Medium",
+    projectManager: "",
+    salesExecutive: "",
+    quotedAmount: null,
+    dueDate: null,
   });
 
   if (!open) return null;
 
-  const set = (k: keyof CreateProjectPayload, v: string | number) =>
+  const set = (k: keyof CreateProjectPayload, v: string | number | null) =>
     setForm((f) => ({ ...f, [k]: v }));
 
   const submit = async (e: React.FormEvent) => {
@@ -112,6 +118,15 @@ export default function CreateProjectModal({
             />
           </div>
           <div>
+            <label className={LABEL}>Company Name</label>
+            <input
+              className={FIELD}
+              value={form.companyName}
+              onChange={(e) => set("companyName", e.target.value)}
+              placeholder="For commercial / industrial"
+            />
+          </div>
+          <div>
             <label className={LABEL}>Property Type</label>
             <select
               className={FIELD}
@@ -121,6 +136,7 @@ export default function CreateProjectModal({
               <option>Residential</option>
               <option>Commercial</option>
               <option>Industrial</option>
+              <option>Ground Mounted</option>
             </select>
           </div>
           <div>
@@ -148,6 +164,56 @@ export default function CreateProjectModal({
               value={form.monthlyBill}
               onChange={(e) => set("monthlyBill", e.target.value)}
               placeholder="8500"
+            />
+          </div>
+          <div>
+            <label className={LABEL}>Priority</label>
+            <select
+              className={FIELD}
+              value={form.priority}
+              onChange={(e) => set("priority", e.target.value)}
+            >
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Urgent</option>
+            </select>
+          </div>
+          <div>
+            <label className={LABEL}>Project Value (₹)</label>
+            <input
+              type="number"
+              className={FIELD}
+              value={form.quotedAmount ?? ""}
+              onChange={(e) => set("quotedAmount", e.target.value ? parseFloat(e.target.value) : null)}
+              placeholder="e.g. 350000"
+            />
+          </div>
+          <div>
+            <label className={LABEL}>Project Manager</label>
+            <input
+              className={FIELD}
+              value={form.projectManager}
+              onChange={(e) => set("projectManager", e.target.value)}
+              placeholder="e.g. Priya Sharma"
+            />
+          </div>
+          <div>
+            <label className={LABEL}>Sales Executive</label>
+            <input
+              className={FIELD}
+              value={form.salesExecutive}
+              onChange={(e) => set("salesExecutive", e.target.value)}
+              placeholder="e.g. Amit Verma"
+            />
+          </div>
+          <div>
+            <label className={LABEL}>Target / Due Date</label>
+            <input
+              type="date"
+              className={FIELD}
+              value={form.dueDate || ""}
+              onChange={(e) => set("dueDate", e.target.value || null)}
             />
           </div>
 

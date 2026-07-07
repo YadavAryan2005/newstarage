@@ -6,11 +6,20 @@ import { useParams } from "next/navigation";
 import {
   getProject,
   getWorkspace,
+  updateProjectStage,
   formatCurrency,
-  statusColor,
   type Project,
+  type ProjectStage,
   type WorkspaceSummary,
 } from "@/lib/dashboardApi";
+import {
+  PROJECT_STAGES,
+  stageMeta,
+  stageProgress,
+  priorityBadge,
+  dueDateInfo,
+} from "@/lib/pipeline";
+import Select from "@/components/dashboard/Select";
 import {
   ArrowLeftIcon,
   MapPinIcon,
@@ -24,6 +33,8 @@ import {
   SparklesIcon,
   LoaderIcon,
   FileTextIcon,
+  ClockIcon,
+  ClipboardIcon,
 } from "@/components/dashboard/icons";
 
 const TOOLS = [
@@ -94,6 +105,16 @@ export default function ProjectDetailPage() {
     );
   }
 
+  const changeStage = async (stage: ProjectStage) => {
+    setProject((prev) => (prev ? { ...prev, stage } : prev));
+    try {
+      const updated = await updateProjectStage(id, stage);
+      setProject((prev) => (prev ? { ...prev, ...updated } : prev));
+    } catch {
+      setError("Failed to update stage");
+    }
+  };
+
   const toolMeta = (toolId: string) => {
     if (toolId === "boq")
       return {
@@ -119,6 +140,9 @@ export default function ProjectDetailPage() {
     Boolean
   ).length;
 
+  const progress = stageProgress(project);
+  const dueInfo = dueDateInfo(project.dueDate);
+
   return (
     <div className="space-y-6">
       <Link
@@ -134,12 +158,8 @@ export default function ProjectDetailPage() {
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-extrabold text-ink">{project.projectName}</h1>
-              <span
-                className={`rounded-full border px-2.5 py-1 text-xs font-bold ${statusColor(
-                  project.interactionStatus
-                )}`}
-              >
-                {project.interactionStatus}
+              <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${priorityBadge(project.priority)}`}>
+                {project.priority} priority
               </span>
             </div>
             <div className="flex flex-wrap gap-4 text-sm text-muted">
@@ -148,10 +168,29 @@ export default function ProjectDetailPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <UserIcon className="h-4 w-4" /> {project.contactName}
+                {project.companyName ? ` · ${project.companyName}` : ""}
               </span>
               <span className="flex items-center gap-1.5">
                 <PhoneIcon className="h-4 w-4" /> {project.contactPhone || "—"}
               </span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
+              <span className="flex items-center gap-1.5">
+                <UserIcon className="h-3.5 w-3.5" /> PM: <span className="font-semibold text-ink">{project.projectManager || "Unassigned"}</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <UserIcon className="h-3.5 w-3.5" /> Sales: <span className="font-semibold text-ink">{project.salesExecutive || project.assignedTo || "Unassigned"}</span>
+              </span>
+              {(project.pendingTasks ?? 0) > 0 && (
+                <span className="flex items-center gap-1.5">
+                  <ClipboardIcon className="h-3.5 w-3.5" /> {project.pendingTasks} pending task{project.pendingTasks === 1 ? "" : "s"}
+                </span>
+              )}
+              {dueInfo && (
+                <span className={`flex items-center gap-1.5 ${dueInfo.tone}`}>
+                  <ClockIcon className="h-3.5 w-3.5" /> Due {dueInfo.label}
+                </span>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3 text-center md:gap-4">
@@ -169,6 +208,29 @@ export default function ProjectDetailPage() {
                 {project.quotedAmount ? formatCurrency(project.quotedAmount) : "—"}
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Stage + progress */}
+        <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2">
+            <span className={`h-2.5 w-2.5 rounded-full ${stageMeta(project.stage).dot}`} />
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-400">Stage</span>
+            <div className="w-52">
+              <Select
+                value={project.stage}
+                onChange={(v) => void changeStage(v as ProjectStage)}
+                options={PROJECT_STAGES.map((s) => s.stage)}
+                ariaLabel="Project stage"
+                className="border border-slate-200 px-2.5 py-1.5 text-sm font-semibold"
+              />
+            </div>
+          </div>
+          <div className="flex flex-1 items-center gap-3">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-full rounded-full bg-brand-gradient" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="text-sm font-extrabold text-ink">{progress}%</span>
           </div>
         </div>
       </div>

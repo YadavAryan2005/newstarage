@@ -31,8 +31,9 @@ export default function LoginPage() {
 
     setIsSubmitting(true);
     try {
-      await login({ email, password });
-      router.replace("/dashboard");
+      const user = await login({ email, password });
+      // Platform admins land in the Super Admin console; tenants in their workspace.
+      router.replace(user.role === "admin" ? "/admin" : "/dashboard");
     } catch (err) {
       setErrors({ form: err instanceof Error ? err.message : "Login failed. Please try again." });
     } finally {

@@ -8,6 +8,7 @@ export default function ConditionalNavbar() {
   const pathname = usePathname();
   if (
     pathname?.startsWith("/dashboard") ||
+    pathname?.startsWith("/admin") ||
     pathname === "/login" ||
     pathname === "/register"
   )

@@ -36,4 +36,12 @@ const authorize = (...allowedRoles) => {
   };
 };
 
-module.exports = { authenticate, authorize };
+// Gate for the Super Admin console — must be chained after `authenticate`.
+const requireAdmin = (req, res, next) => {
+  if (!req.user || req.user.role !== "admin") {
+    return res.status(403).json({ success: false, message: "Admin access required." });
+  }
+  next();
+};
+
+module.exports = { authenticate, authorize, requireAdmin };

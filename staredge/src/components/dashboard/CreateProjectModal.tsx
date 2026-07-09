@@ -67,9 +67,14 @@ export default function CreateProjectModal({
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h3 className="text-xl font-extrabold text-ink">New Project</h3>
-            <p className="text-sm text-muted">Add a solar project to your workspace.</p>
+            <p className="text-sm text-muted">
+              Add a solar project to your workspace.
+            </p>
           </div>
-          <button onClick={onClose} className="text-2xl leading-none text-slate-400 hover:text-ink">
+          <button
+            onClick={onClose}
+            className="text-2xl leading-none text-slate-400 hover:text-ink"
+          >
             &times;
           </button>
         </div>
@@ -141,11 +146,19 @@ export default function CreateProjectModal({
           </div>
           <div>
             <label className={LABEL}>City</label>
-            <input className={FIELD} value={form.city} onChange={(e) => set("city", e.target.value)} />
+            <input
+              className={FIELD}
+              value={form.city}
+              onChange={(e) => set("city", e.target.value)}
+            />
           </div>
           <div>
             <label className={LABEL}>State</label>
-            <input className={FIELD} value={form.state} onChange={(e) => set("state", e.target.value)} />
+            <input
+              className={FIELD}
+              value={form.state}
+              onChange={(e) => set("state", e.target.value)}
+            />
           </div>
           <div>
             <label className={LABEL}>System Size (kW)</label>
@@ -154,7 +167,9 @@ export default function CreateProjectModal({
               step="0.1"
               className={FIELD}
               value={form.capacityKw}
-              onChange={(e) => set("capacityKw", parseFloat(e.target.value) || 0)}
+              onChange={(e) =>
+                set("capacityKw", parseFloat(e.target.value) || 0)
+              }
             />
           </div>
           <div>
@@ -185,7 +200,12 @@ export default function CreateProjectModal({
               type="number"
               className={FIELD}
               value={form.quotedAmount ?? ""}
-              onChange={(e) => set("quotedAmount", e.target.value ? parseFloat(e.target.value) : null)}
+              onChange={(e) =>
+                set(
+                  "quotedAmount",
+                  e.target.value ? parseFloat(e.target.value) : null,
+                )
+              }
               placeholder="e.g. 350000"
             />
           </div>

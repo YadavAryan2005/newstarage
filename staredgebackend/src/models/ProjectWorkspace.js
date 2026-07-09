@@ -51,6 +51,31 @@ const projectWorkspaceSchema = new mongoose.Schema(
       notes: { type: String, default: "" },
       updatedAt: { type: Date, default: null },
     },
+    // Engineering suite: selected equipment, string design, and the last
+    // energy-simulation result. Shape is owned by the frontend solar engine.
+    engineering: {
+      module: { type: mongoose.Schema.Types.Mixed, default: null },
+      inverter: { type: mongoose.Schema.Types.Mixed, default: null },
+      stringDesign: { type: mongoose.Schema.Types.Mixed, default: null },
+      energy: { type: mongoose.Schema.Types.Mixed, default: null },
+      losses: { type: mongoose.Schema.Types.Mixed, default: null },
+      updatedAt: { type: Date, default: null },
+    },
+    // Named design snapshots for versioning / compare / restore.
+    versions: {
+      type: [
+        {
+          name: { type: String, default: "" },
+          note: { type: String, default: "" },
+          layout: { type: mongoose.Schema.Types.Mixed, default: null },
+          engineering: { type: mongoose.Schema.Types.Mixed, default: null },
+          panelCount: { type: Number, default: 0 },
+          systemSizeKw: { type: Number, default: 0 },
+          createdAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

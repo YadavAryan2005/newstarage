@@ -8,7 +8,7 @@ function brevoConfigured() {
   return Boolean(process.env.BREVO_API_KEY && process.env.SENDER_EMAIL);
 }
 
-async function sendBrevoEmail({ subject, htmlContent, senderName, to }) {
+async function sendBrevoEmail({ subject, htmlContent, senderName, to, toName, tags, params }) {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.SENDER_EMAIL;
   if (!apiKey || !senderEmail) {
@@ -21,10 +21,14 @@ async function sendBrevoEmail({ subject, htmlContent, senderName, to }) {
       method: "POST",
       headers: { "api-key": apiKey, "content-type": "application/json" },
       body: JSON.stringify({
-        sender: { email: senderEmail, name: senderName },
-        to: [{ email: to }],
+        sender: { email: senderEmail, name: senderName || "Staredge One" },
+        to: [{ email: to, ...(toName ? { name: toName } : {}) }],
         subject,
         htmlContent,
+        // Tags let the Brevo event webhook attribute opens/clicks/bounces back
+        // to the originating campaign (see campaignController.brevoWebhook).
+        ...(tags ? { tags } : {}),
+        ...(params ? { params } : {}),
       }),
     });
     if (!res.ok) {
@@ -36,6 +40,22 @@ async function sendBrevoEmail({ subject, htmlContent, senderName, to }) {
   } catch (err) {
     console.error("[email] Brevo request failed:", err.message);
     return false;
+  }
+}
+
+// Fetch the connected Brevo account (plan, credits, sender identity) so the
+// admin console can show connection status. Returns null when unconfigured.
+async function getBrevoAccount() {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return null;
+  try {
+    const res = await fetch("https://api.brevo.com/v3/account", {
+      headers: { "api-key": apiKey, accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
   }
 }
 
@@ -77,4 +97,4 @@ async function sendEmailOTP(email, otp) {
   });
 }
 
-module.exports = { sendEmailOTP, brevoConfigured };
+module.exports = { sendEmailOTP, brevoConfigured, sendBrevoEmail, getBrevoAccount };

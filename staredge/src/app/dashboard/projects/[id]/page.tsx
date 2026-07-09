@@ -13,6 +13,12 @@ import {
   type WorkspaceSummary,
 } from "@/lib/dashboardApi";
 import {
+  listSurveys,
+  skipSurvey,
+  surveyStatusColor,
+  type SiteSurvey,
+} from "@/lib/surveyApi";
+import {
   PROJECT_STAGES,
   stageMeta,
   stageProgress,
@@ -20,6 +26,7 @@ import {
   dueDateInfo,
 } from "@/lib/pipeline";
 import Select from "@/components/dashboard/Select";
+import ScheduleSurveyModal from "@/components/dashboard/survey/ScheduleSurveyModal";
 import {
   ArrowLeftIcon,
   MapPinIcon,
@@ -35,11 +42,25 @@ import {
   FileTextIcon,
   ClockIcon,
   ClipboardIcon,
+  ZapIcon,
 } from "@/components/dashboard/icons";
 
+// Ordered to match the PRD workflow: Site Survey → Design → Proposal → BOQ →
+// Financial Analysis → Quotation. The Site Survey (step 1) renders as its own
+// section above these; the design tools follow in sequence.
 const TOOLS = [
   {
+    id: "layout",
+    step: 2,
+    title: "Layout Design",
+    description: "Satellite roof tracing + 3D panel layout studio.",
+    Icon: LayoutIcon,
+    gradient: "from-violet-500 to-purple-600",
+    ready: true,
+  },
+  {
     id: "boq",
+    step: 4,
     title: "BOQ Generator",
     description: "Bill of quantities with material breakdown and costing.",
     Icon: CalculatorIcon,
@@ -48,18 +69,11 @@ const TOOLS = [
   },
   {
     id: "finance",
+    step: 5,
     title: "Financial Analysis",
     description: "ROI, payback, savings and cashflow for the client.",
     Icon: TrendingUpIcon,
     gradient: "from-blue-500 to-indigo-600",
-    ready: true,
-  },
-  {
-    id: "layout",
-    title: "Layout Design",
-    description: "Satellite roof tracing + 3D panel layout studio.",
-    Icon: LayoutIcon,
-    gradient: "from-violet-500 to-purple-600",
     ready: true,
   },
 ] as const;
@@ -69,6 +83,9 @@ export default function ProjectDetailPage() {
   const id = params.id;
   const [project, setProject] = useState<Project | null>(null);
   const [summary, setSummary] = useState<WorkspaceSummary | null>(null);
+  const [survey, setSurvey] = useState<SiteSurvey | null>(null);
+  const [surveyModalOpen, setSurveyModalOpen] = useState(false);
+  const [skipping, setSkipping] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,9 +94,14 @@ export default function ProjectDetailPage() {
     (async () => {
       try {
         setLoading(true);
-        const [p, ws] = await Promise.all([getProject(id), getWorkspace(id)]);
+        const [p, ws, surveys] = await Promise.all([
+          getProject(id),
+          getWorkspace(id),
+          listSurveys({ projectId: id }).catch(() => [] as SiteSurvey[]),
+        ]);
         setProject(p);
         setSummary(ws.summary);
+        setSurvey(surveys[0] || null);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load project");
       } finally {
@@ -112,6 +134,19 @@ export default function ProjectDetailPage() {
       setProject((prev) => (prev ? { ...prev, ...updated } : prev));
     } catch {
       setError("Failed to update stage");
+    }
+  };
+
+  const handleSkipSurvey = async () => {
+    if (!window.confirm("Skip the site survey and continue straight to design?")) return;
+    setSkipping(true);
+    try {
+      const s = await skipSurvey(id);
+      setSurvey(s);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not skip survey");
+    } finally {
+      setSkipping(false);
     }
   };
 
@@ -258,7 +293,58 @@ export default function ProjectDetailPage() {
         </div>
       </div>
 
-      {/* Tool cards */}
+      {/* Step 1 — Site Survey (optional, feeds every downstream tool) */}
+      <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white">
+              <ClipboardIcon className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">STEP 1</span>
+                <h3 className="font-bold text-ink">Site Survey</h3>
+                {survey && (
+                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${surveyStatusColor(survey.status)}`}>
+                    {survey.status}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-muted">
+                Capture roof, electrical & structural data on site — it auto-fills design, BOQ, finance & proposal.
+                Optional: skip if you already have complete project info.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {!survey && (
+              <>
+                <button onClick={() => setSurveyModalOpen(true)} className="btn-primary text-xs">
+                  <ClipboardIcon className="h-3.5 w-3.5" /> Schedule Survey
+                </button>
+                <button onClick={handleSkipSurvey} disabled={skipping}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-muted hover:bg-slate-50 disabled:opacity-60">
+                  {skipping ? <LoaderIcon className="h-3.5 w-3.5" /> : null} Skip Survey
+                </button>
+              </>
+            )}
+            {survey && survey.status !== "Skipped" && (
+              <Link href={`/dashboard/surveys/${survey._id}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-gradient px-4 py-2 text-xs font-semibold text-white">
+                {survey.status === "Completed" ? "View Survey" : "Continue Survey"} <ArrowRightIcon className="h-3 w-3" />
+              </Link>
+            )}
+            {survey?.status === "Skipped" && (
+              <button onClick={() => setSurveyModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-muted hover:bg-slate-50">
+                <ClipboardIcon className="h-3.5 w-3.5" /> Schedule Anyway
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Design tools — steps 2, 4, 5 of the workflow */}
       <div className="grid gap-4 md:grid-cols-3">
         {TOOLS.map((tool) => {
           const meta = toolMeta(tool.id);
@@ -274,7 +360,10 @@ export default function ProjectDetailPage() {
                 <tool.Icon className="h-6 w-6" />
               </div>
               <div className="mb-2 flex items-start justify-between gap-2">
-                <h3 className="font-bold text-ink">{tool.title}</h3>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">STEP {tool.step}</span>
+                  <h3 className="font-bold text-ink">{tool.title}</h3>
+                </div>
                 {meta.complete ? <CheckCircleIcon className="h-5 w-5 shrink-0 text-brand-green" /> : null}
               </div>
               <p className="mb-3 text-xs text-muted">{tool.description}</p>
@@ -303,6 +392,27 @@ export default function ProjectDetailPage() {
         })}
       </div>
 
+      {/* Engineering & Reports — string design, energy yield, SLD, PDF reports */}
+      <Link
+        href={`/dashboard/projects/${id}/engineering`}
+        className="group flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all hover:border-brand-green/40 hover:shadow-md sm:flex-row sm:items-center"
+      >
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white">
+            <ZapIcon className="h-6 w-6" />
+          </div>
+          <div>
+            <h3 className="font-bold text-ink">Engineering & Reports</h3>
+            <p className="text-xs text-muted">
+              String design, energy simulation (global PVGIS data), shadow analysis, SLD & bankable PDF reports.
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-400 group-hover:text-brand-green">
+          Open <ArrowRightIcon className="h-3 w-3" />
+        </span>
+      </Link>
+
       {/* Quotation — the deliverable derived from BOQ */}
       <Link
         href={`/dashboard/projects/${id}/quotation`}
@@ -314,6 +424,7 @@ export default function ProjectDetailPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">STEP 6</span>
               <h3 className="font-bold text-ink">Quotation</h3>
               {summary?.quotation.complete ? (
                 <CheckCircleIcon className="h-5 w-5 text-brand-green" />
@@ -336,6 +447,23 @@ export default function ProjectDetailPage() {
           </span>
         </div>
       </Link>
+
+      <ScheduleSurveyModal
+        open={surveyModalOpen}
+        onClose={() => setSurveyModalOpen(false)}
+        projectId={id}
+        prefill={{
+          name: project.contactName,
+          mobile: project.contactPhone,
+          email: project.contactEmail,
+          address: project.address,
+          companyName: project.companyName,
+        }}
+        onScheduled={async () => {
+          const surveys = await listSurveys({ projectId: id }).catch(() => [] as SiteSurvey[]);
+          setSurvey(surveys[0] || null);
+        }}
+      />
     </div>
   );
 }

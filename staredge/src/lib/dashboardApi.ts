@@ -140,6 +140,14 @@ export interface ProjectWorkspace {
     notes: string;
     updatedAt?: string;
   };
+  engineering?: {
+    module: unknown;
+    inverter: unknown;
+    stringDesign: unknown;
+    energy: unknown;
+    losses: unknown;
+    updatedAt?: string;
+  };
 }
 
 async function request<T>(path: string, options: RequestInit = {}, _retried = false): Promise<T> {
@@ -228,7 +236,7 @@ export function getWorkspace(id: string) {
 
 export function saveWorkspace(
   id: string,
-  patch: Partial<Pick<ProjectWorkspace, "boq" | "finance" | "layout" | "quotation">>
+  patch: Partial<Pick<ProjectWorkspace, "boq" | "finance" | "layout" | "quotation" | "engineering">>
 ) {
   return request<{ success: boolean; data: ProjectWorkspace; summary: WorkspaceSummary }>(
     `/projects/${id}/workspace`,
@@ -265,6 +273,69 @@ export function buildQuotationFromBoq(
   const subtotal = lineItems.reduce((s, l) => s + l.amount, 0);
   const gst = Math.round(subtotal * 0.138);
   return { lineItems, subtotal, gst, total: subtotal + gst };
+}
+
+// --- Solar engineering: global irradiance + design versions -----------------
+
+export interface IrradianceData {
+  source: string;
+  location: { lat: number; lon: number };
+  kwp: number;
+  tilt: number | null;
+  azimuth: number | null;
+  annualEnergy: number;
+  specificYield: number;
+  annualIrradiation: number;
+  systemLossPct: number;
+  monthly: { month: number; energy: number; irradiation: number }[];
+  note?: string;
+}
+
+export function getIrradiance(params: {
+  lat: number;
+  lon: number;
+  kwp?: number;
+  tilt?: number;
+  azimuth?: number;
+  mounting?: "free" | "building";
+}) {
+  const q = new URLSearchParams();
+  q.set("lat", String(params.lat));
+  q.set("lon", String(params.lon));
+  if (params.kwp) q.set("kwp", String(params.kwp));
+  if (params.tilt !== undefined) q.set("tilt", String(params.tilt));
+  if (params.azimuth !== undefined) q.set("azimuth", String(params.azimuth));
+  if (params.mounting) q.set("mounting", params.mounting);
+  return request<{ success: boolean; data: IrradianceData }>(`/solar/irradiance?${q.toString()}`).then((r) => r.data);
+}
+
+export interface DesignVersion {
+  _id: string;
+  name: string;
+  note: string;
+  panelCount: number;
+  systemSizeKw: number;
+  createdAt: string;
+  layout?: unknown;
+  engineering?: unknown;
+}
+
+export function listVersions(id: string) {
+  return request<{ success: boolean; data: DesignVersion[] }>(`/projects/${id}/versions`).then((r) => r.data);
+}
+export function saveVersion(id: string, payload: { name?: string; note?: string }) {
+  return request<{ success: boolean; data: DesignVersion[] }>(`/projects/${id}/versions`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }).then((r) => r.data);
+}
+export function restoreVersion(id: string, versionId: string) {
+  return request<{ success: boolean }>(`/projects/${id}/versions/${versionId}/restore`, { method: "POST" });
+}
+export function deleteVersion(id: string, versionId: string) {
+  return request<{ success: boolean; data: DesignVersion[] }>(`/projects/${id}/versions/${versionId}`, {
+    method: "DELETE",
+  }).then((r) => r.data);
 }
 
 export function formatCurrency(amount: number): string {

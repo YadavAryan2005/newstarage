@@ -196,18 +196,42 @@ export function findBrandByName(name: string): BrandInfo | null {
   return null;
 }
 
-// Map BOQ row categories (Modules / Inverter / Cables / Structure / Protection / Custom) to brand DB keys.
+// Map BOQ row categories to brand DB keys. Handles both the legacy category
+// labels (Modules / Inverter / Cables / Structure / Protection) and the new
+// first-class BOQ module's richer taxonomy (Solar Modules / Inverters / …).
 export function getBrandsForBoqCategory(category: string): BrandInfo[] {
   switch (category) {
+    // Modules
     case 'Modules':
+    case 'Solar Modules':
       return BRAND_DB.panels;
+    // Inverters
     case 'Inverter':
+    case 'Inverters':
       return BRAND_DB.inverters;
+    // Cabling
     case 'Cables':
+    case 'DC Cables':
+    case 'AC Cables':
       return BRAND_DB.cables;
+    // Mounting structure
     case 'Structure':
+    case 'Mounting Structure':
       return BRAND_DB.structures;
+    // Balance-of-system / protection / electrical
     case 'Protection':
+    case 'DCDB':
+    case 'ACDB':
+    case 'Earthing Materials':
+    case 'Lightning Protection':
+    case 'Junction Boxes':
+    case 'Connectors (MC4)':
+    case 'Conduits & Cable Trays':
+    case 'Fasteners & Hardware':
+    case 'Monitoring System':
+    case 'Net Metering Materials':
+    case 'Safety Equipment':
+    case 'Installation Consumables':
       return BRAND_DB.bos;
     default:
       // Custom rows: offer the union of every brand so EPC can pick anything or type a custom name.

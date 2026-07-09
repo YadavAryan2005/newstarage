@@ -5,10 +5,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 import NavProgress from "@/components/dashboard/NavProgress";
+import { NoticeBell, NoticeBanner } from "@/components/dashboard/TenantNotices";
 import { useAuth } from "@/context/AuthContext";
 import {
   FolderIcon,
   ClipboardIcon,
+  MapPinIcon,
+  LayoutIcon,
+  CalculatorIcon,
   DropletIcon,
   DollarIcon,
   BookIcon,
@@ -19,7 +23,6 @@ import {
   UsersIcon,
   ShareIcon,
   SearchIcon,
-  BellIcon,
   CommandIcon,
   LogOutIcon,
   ChevronRightIcon,
@@ -33,8 +36,11 @@ type NavItem = { label: string; icon: typeof FolderIcon; href?: string };
 const NAV: NavItem[] = [
   { label: "Projects", icon: FolderIcon, href: "/dashboard" },
   { label: "Leads", icon: UsersIcon, href: "/dashboard/leads" },
+  { label: "Surveys", icon: MapPinIcon, href: "/dashboard/surveys" },
   { label: "Tasks", icon: ClipboardIcon, href: "/dashboard/tasks" },
+  { label: "Design", icon: LayoutIcon, href: "/dashboard/design" },
   { label: "Proposals", icon: FileTextIcon, href: "/dashboard/proposals" },
+  { label: "BOQ", icon: CalculatorIcon, href: "/dashboard/boq" },
   { label: "Loans", icon: DropletIcon },
   { label: "Finance", icon: DollarIcon, href: "/dashboard/finance" },
   { label: "Books", icon: BookIcon, href: "/dashboard/finance" },
@@ -94,12 +100,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </span>
             </button>
 
-            <button className="relative rounded-full border border-slate-200 p-2 text-muted transition hover:text-ink">
-              <BellIcon className="h-4 w-4" />
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white">
-                1
-              </span>
-            </button>
+            <NoticeBell />
 
             <div
               className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient text-sm font-bold text-white"
@@ -159,7 +160,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </nav>
 
         {/* Page content */}
-        <main className="flex-1 overflow-auto bg-[#f5f8fb] p-4 md:p-6">{children}</main>
+        <main className="flex-1 overflow-auto bg-[#f5f8fb] p-4 md:p-6">
+          <NoticeBanner />
+          {children}
+        </main>
     </div>
   );
 }

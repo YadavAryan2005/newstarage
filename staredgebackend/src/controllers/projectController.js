@@ -282,7 +282,7 @@ async function saveWorkspace(req, res) {
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
 
     const patch = {};
-    for (const key of ["boq", "finance", "layout", "quotation"]) {
+    for (const key of ["boq", "finance", "layout", "quotation", "engineering"]) {
       if (req.body[key] !== undefined) patch[key] = req.body[key];
     }
 
@@ -323,6 +323,81 @@ async function saveWorkspace(req, res) {
   }
 }
 
+// POST /api/projects/:id/versions  { name, note } — snapshot current design.
+async function saveVersion(req, res) {
+  try {
+    const ownerId = getOwnerId(req);
+    const project = await Project.findOne({ _id: req.params.id, ownerId });
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+
+    const ws = await ProjectWorkspace.findOne({ projectId: project._id });
+    if (!ws) return res.status(400).json({ success: false, message: "Nothing to snapshot yet" });
+
+    ws.versions.push({
+      name: req.body.name || `Version ${ws.versions.length + 1}`,
+      note: req.body.note || "",
+      layout: ws.layout,
+      engineering: ws.engineering,
+      panelCount: ws.layout?.panelCount || 0,
+      systemSizeKw: ws.layout?.systemSizeKw || 0,
+      createdAt: new Date(),
+    });
+    await ws.save();
+    res.status(201).json({ success: true, data: ws.versions, message: "Version saved" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+// GET /api/projects/:id/versions
+async function listVersions(req, res) {
+  try {
+    const ownerId = getOwnerId(req);
+    const project = await Project.findOne({ _id: req.params.id, ownerId }).lean();
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+    const ws = await ProjectWorkspace.findOne({ projectId: project._id }).lean();
+    res.json({ success: true, data: ws?.versions || [] });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+// POST /api/projects/:id/versions/:versionId/restore
+async function restoreVersion(req, res) {
+  try {
+    const ownerId = getOwnerId(req);
+    const project = await Project.findOne({ _id: req.params.id, ownerId });
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+    const ws = await ProjectWorkspace.findOne({ projectId: project._id });
+    if (!ws) return res.status(404).json({ success: false, message: "Workspace not found" });
+    const v = ws.versions.id(req.params.versionId);
+    if (!v) return res.status(404).json({ success: false, message: "Version not found" });
+
+    if (v.layout) ws.layout = v.layout;
+    if (v.engineering) ws.engineering = v.engineering;
+    await ws.save();
+    res.json({ success: true, data: ws, message: `Restored "${v.name}"` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
+// DELETE /api/projects/:id/versions/:versionId
+async function deleteVersion(req, res) {
+  try {
+    const ownerId = getOwnerId(req);
+    const project = await Project.findOne({ _id: req.params.id, ownerId });
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+    const ws = await ProjectWorkspace.findOne({ projectId: project._id });
+    if (!ws) return res.status(404).json({ success: false, message: "Workspace not found" });
+    ws.versions = ws.versions.filter((v) => String(v._id) !== req.params.versionId);
+    await ws.save();
+    res.json({ success: true, data: ws.versions, message: "Version deleted" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+}
+
 module.exports = {
   listProjects,
   createProject,
@@ -333,4 +408,8 @@ module.exports = {
   deleteProject,
   getWorkspace,
   saveWorkspace,
+  saveVersion,
+  listVersions,
+  restoreVersion,
+  deleteVersion,
 };

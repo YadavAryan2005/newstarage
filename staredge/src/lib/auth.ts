@@ -17,6 +17,10 @@ export interface AuthUser {
   epcType?: string;
   servicesOffered?: string;
   verificationStatus?: "pending" | "approved" | "rejected";
+  accountStatus?: "active" | "suspended";
+  plan?: "free" | "trial" | "pro" | "enterprise";
+  lastLoginAt?: string | null;
+  lastActiveAt?: string | null;
 }
 
 export interface RegisterPayload {

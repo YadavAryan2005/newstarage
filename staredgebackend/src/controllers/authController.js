@@ -8,6 +8,7 @@ const {
   setTokenCookies,
   clearTokenCookies,
 } = require("../utils/generateTokens");
+const { logAudit } = require("../utils/audit");
 
 // In-memory OTP store keyed by lowercased email → { otp, expiresAt }.
 // Fine for a single-instance dev/prototype backend; swap for Redis in prod.
@@ -154,18 +155,52 @@ async function login(req, res) {
 
     const user = await User.findOne({ email: email.toLowerCase() }).select("+password");
     if (!user) {
+      void logAudit(req, "auth.login_failed", {
+        category: "security",
+        actorEmail: email.toLowerCase(),
+        meta: { reason: "no_account" },
+      });
       return res.status(401).json({ success: false, message: "Invalid email or password" });
     }
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
+      void logAudit(req, "auth.login_failed", {
+        category: "security",
+        actorEmail: user.email,
+        actorId: String(user._id),
+        meta: { reason: "bad_password" },
+      });
       return res.status(401).json({ success: false, message: "Invalid email or password" });
+    }
+
+    // Suspended accounts (set from the admin console) can't sign in.
+    if (user.accountStatus === "suspended") {
+      void logAudit(req, "auth.login_blocked", {
+        category: "security",
+        actorEmail: user.email,
+        actorId: String(user._id),
+        meta: { reason: "suspended" },
+      });
+      return res
+        .status(403)
+        .json({ success: false, message: "This account has been suspended. Contact Staredge support." });
     }
 
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
     user.refreshToken = refreshToken;
+    const now = new Date();
+    user.lastLoginAt = now;
+    user.lastActiveAt = now;
     await user.save({ validateBeforeSave: false });
+
+    void logAudit(req, "auth.login", {
+      category: "auth",
+      actorEmail: user.email,
+      actorId: String(user._id),
+      actorRole: user.role,
+    });
 
     setTokenCookies(res, accessToken, refreshToken);
 
@@ -282,7 +317,12 @@ async function logout(req, res) {
 // GET /api/auth/me  (protected)
 async function getMe(req, res) {
   try {
-    const user = await User.findById(req.user.id);
+    // Bump presence so the admin dashboard's "online now" reflects real activity.
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { $set: { lastActiveAt: new Date() } },
+      { new: true }
+    );
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
     }

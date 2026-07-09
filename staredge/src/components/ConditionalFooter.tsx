@@ -8,6 +8,7 @@ export default function ConditionalFooter() {
   const pathname = usePathname();
   if (
     pathname?.startsWith("/dashboard") ||
+    pathname?.startsWith("/admin") ||
     pathname === "/login" ||
     pathname === "/register"
   )

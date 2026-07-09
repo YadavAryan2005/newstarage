@@ -18,4 +18,10 @@ router.delete("/:id", ctrl.deleteProject);
 router.get("/:id/workspace", ctrl.getWorkspace);
 router.put("/:id/workspace", ctrl.saveWorkspace);
 
+// Design versioning — snapshot / list / restore / delete.
+router.get("/:id/versions", ctrl.listVersions);
+router.post("/:id/versions", ctrl.saveVersion);
+router.post("/:id/versions/:versionId/restore", ctrl.restoreVersion);
+router.delete("/:id/versions/:versionId", ctrl.deleteVersion);
+
 module.exports = router;

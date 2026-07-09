@@ -44,12 +44,41 @@ const userSchema = new mongoose.Schema(
       enum: ["", "Solar EPC", "Design & Engineering", "Installation", "O&M (Maintenance)"],
       default: "",
     },
+    // "epc" for tenant companies, "admin" for the Staredge platform team. Set at
+    // creation only (admin is seeded); tenants can never elevate themselves.
     role: { type: String, default: "epc", immutable: true },
     verificationStatus: {
       type: String,
       enum: ["pending", "approved", "rejected"],
       default: "approved", // no admin approval flow in the OS; accounts are active on signup
     },
+
+    // --- Platform (Super Admin) fields --------------------------------------
+    // Account lifecycle managed from the admin console.
+    accountStatus: { type: String, enum: ["active", "suspended"], default: "active", index: true },
+    // Subscription tier. MRR is derived from these (see PLAN_PRICING).
+    plan: { type: String, enum: ["free", "trial", "pro", "enterprise"], default: "free", index: true },
+    trialEndsAt: { type: Date, default: null },
+    planRenewsAt: { type: Date, default: null },
+    // Presence / engagement signals for the live dashboard.
+    lastLoginAt: { type: Date, default: null },
+    lastActiveAt: { type: Date, default: null },
+    // Email marketing opt-out — set true when a recipient unsubscribes (via the
+    // Brevo webhook). Campaign sends exclude opted-out users.
+    emailOptOut: { type: Boolean, default: false },
+
+    // License & credit management, administered from the Super Admin console.
+    credits: {
+      proposal: { type: Number, default: 50 },
+      design: { type: Number, default: 25 },
+      ai: { type: Number, default: 100 },
+    },
+    limits: {
+      storageMb: { type: Number, default: 2048 },
+      teamMembers: { type: Number, default: 5 },
+      apiMonthly: { type: Number, default: 1000 },
+    },
+
     refreshToken: { type: String, default: null, select: false },
   },
   { timestamps: true }
@@ -64,6 +93,11 @@ userSchema.pre("save", async function () {
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
+
+// Monthly price (INR) per subscription tier — the single source of truth for
+// MRR / revenue estimates on the admin dashboard.
+userSchema.statics.PLAN_PRICING = { free: 0, trial: 0, pro: 2999, enterprise: 9999 };
+userSchema.statics.PAID_PLANS = ["pro", "enterprise"];
 
 // Strip sensitive fields from any JSON response.
 userSchema.methods.toJSON = function () {
